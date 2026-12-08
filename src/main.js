@@ -10,12 +10,55 @@ let recordingStartedAt = 0;
 let timerHandle = null;
 let activeEdgeId = null;
 let savedAnswerEdgeId = null;
+let deferredInstallPrompt = null;
 
+const installButton = $("#install-app");
+const installHelpDialog = $("#install-help");
 const textForm = $("#text-form");
 const voiceForm = $("#voice-form");
 const recordButton = $("#record-button");
 const statusBox = $("#capture-status");
 const aiDialog = $("#ai-consent");
+
+
+function isInstalledPwa() {
+  return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.textContent = "Install private app";
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  installButton.textContent = "App installed";
+  installButton.disabled = true;
+  setStatus("Dream Atlas was added to this device.");
+});
+
+installButton.addEventListener("click", async () => {
+  if (isInstalledPwa()) {
+    setStatus("Dream Atlas is already installed on this device.");
+    return;
+  }
+  if (!deferredInstallPrompt) {
+    installHelpDialog.showModal();
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  const choice = await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  if (choice?.outcome === "accepted") {
+    setStatus("Installing Dream Atlas on this device…");
+  }
+});
+
+$("#close-install-help").addEventListener("click", () => installHelpDialog.close());
+installHelpDialog.addEventListener("click", event => {
+  if (event.target === installHelpDialog) installHelpDialog.close();
+});
 
 function uid() {
   return globalThis.crypto?.randomUUID?.() ?? `dream-${Date.now()}-${Math.random().toString(16).slice(2)}`;
