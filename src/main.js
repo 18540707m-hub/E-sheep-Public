@@ -462,7 +462,7 @@ $("#invite-ai").addEventListener("click", () => {
   }
   activeEdgeId = edge.id;
   $("#consent-description").textContent =
-    `The written text, titles, and labels for “${from.title}” and “${to.title}”, plus your “${edge.label}” link, will be sent to the configured AI service to generate reflective questions. Audio is never sent. AI will not create or change your map.`;
+    `The written text, titles, and labels for “${from.title}” and “${to.title}”, plus your “${edge.label}” link, will be sent to OpenAI for reflective questions. Audio is not sent. OpenAI API data controls and temporary retention rules apply. AI will not create or change your map.`;
   aiDialog.showModal();
 });
 $("#consent-cancel").addEventListener("click", () => aiDialog.close());
