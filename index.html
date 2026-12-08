@@ -206,6 +206,8 @@
     .kicker { letter-spacing: .19em; }
     h1 { font-size: clamp(48px, 7vw, 82px); }
     .hero p { max-width: 510px; font-size: 15px; }
+    .hero-install-row { display:flex; align-items:center; flex-wrap:wrap; gap:11px; margin-top:19px; }
+    .install-caption { max-width:190px; color:var(--quiet); font-size:9px; line-height:1.5; }
     .hero-art {
       position: relative; min-width: 0; aspect-ratio: 1.33;
       overflow: hidden; border: 1px solid rgba(230,229,255,.16);
@@ -262,6 +264,10 @@
           <div class="kicker">E-Sheep · DREAM ATLAS</div>
           <h1>Keep the night<br><em>close.</em></h1>
           <p>Write or record a dream. Notice what returns. Build your own map of how the pieces relate—at your pace, in your words.</p>
+          <div class="hero-install-row">
+            <button class="button secondary" id="install-app" type="button">Add private app to device</button>
+            <span class="install-caption">Your journal stays in this browser profile. Install for a home-screen icon and offline opening.</span>
+          </div>
         </div>
         <div class="hero-art" aria-hidden="true">
            <svg viewBox="0 0 360 270" role="img">
@@ -509,6 +515,18 @@
   </main>
 
   <footer><div class="shell"><span>Dream Atlas · E-Sheep edition</span><span>Dream meanings belong to the dreamer. AI reflections are questions, never conclusions.</span></div></footer>
+
+  <dialog class="consent-dialog" id="install-help">
+    <div class="dialog-inner">
+      <div class="kicker">Private app · this device</div>
+      <h2 style="margin-top:9px">Add Dream Atlas to your home screen</h2>
+      <p id="install-instructions">On Android, open Chrome’s ⋮ menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. On iPhone or iPad, open this page in Safari, tap Share, then choose <strong>Add to Home Screen</strong>.</p>
+      <p>After the first visit, the app shell can open offline. Dreams and recordings stay in this browser profile on this device. They are not encrypted or synced; use Export local copy for a backup.</p>
+      <div class="dialog-actions">
+        <button class="button secondary" id="close-install-help" type="button">Close</button>
+      </div>
+    </div>
+  </dialog>
 
   <dialog class="consent-dialog" id="ai-consent">
     <div class="dialog-inner">
