@@ -1,5 +1,13 @@
 // Vercel serverless endpoint. Keep OPENAI_API_KEY in the deployment environment,
 // never in browser JavaScript or a checked-in file.
+const RATE_WINDOW_MS = 15 * 60 * 1000;
+const RATE_LIMIT = 4;
+const MAX_BODY_BYTES = 32 * 1024;
+
+// Best-effort per-instance guard; configure Vercel Firewall rate limiting too,
+// since serverless instances do not share memory.
+const rateState = globalThis.__eSheepReflectRateState ??= { buckets: new Map(), checks: 0 };
+
 module.exports = async function reflect(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -12,7 +20,22 @@ module.exports = async function reflect(req, res) {
     return res.status(503).json({ error: "AI reflection is not configured yet." });
   }
 
+  const retryAfter = checkRateLimit(req);
+  if (retryAfter) {
+    res.setHeader("Retry-After", String(retryAfter));
+    return res.status(429).json({ error: "Too many reflection requests. Try again later." });
+  }
+
   const body = req.body ?? {};
+  let bodyBytes = 0;
+  try {
+    bodyBytes = Buffer.byteLength(JSON.stringify(body), "utf8");
+  } catch {
+    return res.status(400).json({ error: "Invalid request body." });
+  }
+  if (bodyBytes > MAX_BODY_BYTES) {
+    return res.status(413).json({ error: "Request is too large." });
+  }
   if (body.invited !== true) {
     return res.status(400).json({ error: "The user must explicitly invite AI." });
   }
@@ -49,6 +72,7 @@ module.exports = async function reflect(req, res) {
       body: JSON.stringify({
         model,
         store: false,
+        max_output_tokens: 900,
         instructions: [
           "You are a gentle, non-clinical reflection companion for a dream journal.",
           "The user has already created a relationship between two dreams and has explicitly invited you to ask questions about that relationship.",
@@ -104,6 +128,31 @@ module.exports = async function reflect(req, res) {
     return res.status(502).json({ error: "The AI service is temporarily unavailable." });
   }
 };
+
+function checkRateLimit(req) {
+  const now = Date.now();
+  const rawIp = req.headers["x-real-ip"]
+    || String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()
+    || "unknown";
+  const ip = String(rawIp).slice(0, 96);
+  let bucket = rateState.buckets.get(ip);
+
+  if (!bucket || now >= bucket.resetAt) {
+    bucket = { count: 0, resetAt: now + RATE_WINDOW_MS };
+    rateState.buckets.set(ip, bucket);
+  }
+  bucket.count += 1;
+
+  rateState.checks += 1;
+  if (rateState.checks % 100 === 0 || rateState.buckets.size > 3000) {
+    for (const [key, value] of rateState.buckets) {
+      if (now >= value.resetAt) rateState.buckets.delete(key);
+    }
+  }
+
+  if (bucket.count <= RATE_LIMIT) return 0;
+  return Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+}
 
 function bounded(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
