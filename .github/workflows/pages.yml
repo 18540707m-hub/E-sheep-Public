@@ -1,8 +1,6 @@
 name: Publish Dream Atlas
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
