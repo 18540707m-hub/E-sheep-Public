@@ -1,0 +1,13 @@
+{
+  "name": "Dream Atlas — E-Sheep",
+  "short_name": "Dream Atlas",
+  "description": "A private-first dream journal and user-built map of dream relationships.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141b36",
+  "theme_color": "#141b36",
+  "icons": [
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
