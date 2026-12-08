@@ -1,33 +1,46 @@
 # Dream Atlas · E-Sheep
 
-A polished, installable dream journal and user-built dream map. This is the public commercial-edition codebase; it contains no personal diary exports or dream records.
+A public, installable dream journal and user-built dream map. The repository contains app code only, never personal diary exports or dream records.
 
-## Included
+## What the app does
 
 - Write dreams or record audio locally in the browser.
-- Add your own motifs, feelings, places, figures, categories, and map links.
-- Import Diary dream-group JSON and export a local Dream Atlas backup.
-- Optional AI questions are off by default and require an explicit invite and confirmation.
-- Installable offline app shell (PWA).
+- Add personal motifs, feelings, places, figures, categories, and map links.
+- Import a Diary dream-group JSON file and export a local Dream Atlas backup.
+- Install the site as a home-screen PWA. The static shell can open offline after its first successful visit.
+- Invite AI only after creating a link between two dreams. AI returns reflection questions; it does not create or edit the map.
 
-## Privacy boundary
+## Privacy
 
-Dreams and audio are stored in this browser profile's IndexedDB. The static site does not upload or sync them. AI questions are an optional exception: when enabled and explicitly invited, the selected written notes and user-created link are sent to the configured AI endpoint; recordings are not sent. Local exports are unencrypted JSON files. Browser storage is not encrypted, and clearing site data can remove it. Keep exports private.
+Dream text and audio are stored in IndexedDB for this site on the current device/browser profile. The public website does not automatically upload or sync journal entries. Backups are unencrypted JSON files.
 
-This edition uses the separate IndexedDB name `dream-atlas-esheep-public`, so it will not overwrite data stored by the earlier Dream Atlas app on the same device.
+When the user explicitly confirms an AI reflection, the selected written dream notes, their labels, and the user-created link are sent through the Vercel function in `api/reflect.js` to the OpenAI Responses API. Recordings are not sent. The request sets `store: false`; the app does not save the AI request as a conversation. Users should not send notes they do not want processed by the AI service.
 
-## Deployment
+## Deploy on Vercel
 
-The included GitHub Actions workflow publishes the static app to GitHub Pages. In the repository settings, set **Pages → Build and deployment → Source: GitHub Actions**.
+Import `18540707m-hub/E-sheep-Public` into Vercel.
 
-GitHub Pages serves the static app only. The optional AI route at `api/reflect.js` requires a serverless host such as Vercel with `OPENAI_API_KEY` configured as a server-side secret. Never commit a key. Before a public commercial launch, add authentication, server-side rate limits, privacy terms, and a support/contact path.
+- Root Directory: repository root (`./`)
+- Framework Preset: **Other**
+- Build Command: blank
+- Output Directory: default (`.` when there is no `public` directory)
+- Environment Variable: `OPENAI_API_KEY` (mark it sensitive; never put it in GitHub or browser code)
+- Optional: `OPENAI_MODEL`; defaults to `gpt-6-luna`
+
+Vercel deploys the static files and the `api/reflect.js` Node function from the same project. A push to the connected GitHub production branch triggers a new deployment.
+
+## Protecting the public API
+
+The function validates request shape and size, caps model output, and applies a small best-effort per-instance rate limit. Because serverless instances do not share memory, this code limit is not a durable global quota. Configure a Vercel Firewall rate-limit rule for `POST /api/reflect`, counted by IP, before public launch. A starting setting is 4 requests per IP per 10 minutes; test it with the intended users. Also set usage limits/alerts for the OpenAI project key.
+
+The app is a public prototype, not a finished account-based commercial service. It has no user accounts, sync, or server-side journal storage. Browser data is not encrypted at rest by this app. For public commercial use, add authentication or per-user quotas, durable rate limiting, privacy terms, support details, and a tested data-retention policy.
+
+## Install on a device
+
+Open the site in a supported browser. On Android Chrome use the browser menu and choose **Install app** or **Add to Home screen**. On iPhone/iPad, open it in Safari, tap **Share**, then **Add to Home Screen**. The in-app install button opens the native install prompt when the browser supports it, otherwise it shows these steps.
+
+This is a PWA installed from the website, not an APK. Its journal data stays in that browser app's local storage on that device; it is separate from the earlier Dream Atlas installation.
 
 ## Local development
 
-Serve the repository root over HTTPS (or localhost) so browser microphone permissions work. For example:
-
-```sh
-python -m http.server 8080
-```
-
-The service worker provides offline caching after the first successful visit. Browser data remains local to the current site origin and browser profile.
+Serve the repository root over HTTPS (or localhost) so microphone access and PWA features work. The app uses no build step.
