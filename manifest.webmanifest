@@ -1,7 +1,7 @@
 {
   "name": "Dream Atlas — E-Sheep",
   "short_name": "Dream Atlas",
-  "description": "A private-first dream journal and user-built map of dream relationships.",
+  "description": "A private, offline-first dream journal and user-built map of dream relationships.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
