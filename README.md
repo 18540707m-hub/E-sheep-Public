@@ -14,7 +14,7 @@ A public, installable dream journal and user-built dream map. The repository con
 
 Dream text and audio are stored in IndexedDB for this site on the current device/browser profile. The public website does not automatically upload or sync journal entries. Backups are unencrypted JSON files.
 
-When the user explicitly confirms an AI reflection, the selected written dream notes, their labels, and the user-created link are sent through the Vercel function in `api/reflect.js` to the OpenAI Responses API. Recordings are not sent. The request sets `store: false`; the app does not save the AI request as a conversation. Users should not send notes they do not want processed by the AI service.
+When the user explicitly confirms an AI reflection, the selected written dream notes, their labels, and the user-created link are sent through the Vercel function in `api/reflect.js` to the OpenAI Responses API. Recordings are not sent. The request sets `store: false`, so the app does not create a retrievable Responses conversation. OpenAI's API data controls and temporary retention rules still apply. Users should not send notes they do not want processed by the AI service.
 
 ## Deploy on Vercel
 
